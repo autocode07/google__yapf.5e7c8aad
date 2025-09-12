@@ -140,7 +140,7 @@ def main(argv):
         style_config=style_config,
         lines=lines,
         verify=args.verify))
-    return 0
+    return 2 if changed else 0
 
   files = file_resources.GetCommandLineFiles(args.files, args.recursive)
   if not files:
@@ -151,7 +151,7 @@ def main(argv):
               in_place=args.in_place,
               print_diff=args.diff,
               verify=args.verify)
-  return 0
+  return 2 if changed else 0
 
 
 def FormatFiles(filenames, lines,
