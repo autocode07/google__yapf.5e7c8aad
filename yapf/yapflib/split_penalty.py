@@ -47,7 +47,7 @@ def ComputeSplitPenalties(tree):
   _TreePenaltyAssigner().Visit(tree)
 
 
-class _TreePenaltyAssigner(pytree_visitor.PyTreeVisitor):
+class _TreePenaltyAssigner():
   """Assigns split penalties to tokens, based on parse tree structure.
 
   Split penalties are attached as annotations to tokens.
