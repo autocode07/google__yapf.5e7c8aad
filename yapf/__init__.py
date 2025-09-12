@@ -107,7 +107,7 @@ def main(argv):
     for option, docstring in sorted(style.Help().items()):
       print(option, '=', style.Get(option), sep='')
       for line in docstring.splitlines():
-        print('  ', line)
+        print('#', line)
       print()
     return 0
 
