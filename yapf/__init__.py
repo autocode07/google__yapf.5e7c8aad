@@ -154,13 +154,9 @@ def main(argv):
   return 0
 
 
-def FormatFiles(filenames, lines,
-                style_config=None,
-                no_local_style=False,
-                in_place=False,
-                print_diff=False,
-                verify=True):
-  """Format a list of files.
+def FormatFiles(filenames, lines, style_config=None, no_local_style=False,
+    in_place=False, print_diff=False, verify=True):
+    """Format a list of files.
 
   Arguments:
     filenames: (list of unicode) A list of files to reformat.
@@ -176,20 +172,43 @@ def FormatFiles(filenames, lines,
       diff that turns the formatted source into reformatter source.
     verify: (bool) True if reformatted code should be verified for syntax.
   """
-  for filename in filenames:
-    logging.info('Reformatting %s', filename)
-    if style_config is None and not no_local_style:
-      style_config = file_resources.GetDefaultStyleForDir(os.path.dirname(filename))
-    try:
-      reformatted_code, encoding = yapf_api.FormatFile(
-          filename, style_config=style_config, lines=lines,
-          print_diff=print_diff, verify=verify)
-    except SyntaxError as e:
-      e.filename = filename
-      raise
-    if reformatted_code is not None:
-      file_resources.WriteReformattedCode(filename, reformatted_code, in_place,
-                                          encoding)
+    for filename in filenames:
+        # Determine the style configuration for this file
+        if style_config is None and not no_local_style:
+            file_style_config = file_resources.GetDefaultStyleForDir(os.path.dirname(filename))
+        else:
+            file_style_config = style_config
+        
+        # Read the original source
+        with open(filename, 'rb') as f:
+            original_source = f.read()
+        
+        # Format the source code
+        reformatted_source = yapf_api.FormatCode(
+            original_source,
+            filename=filename,
+            style_config=file_style_config,
+            lines=lines,
+            verify=verify)
+        
+        if in_place:
+            # Write the reformatted source back to the file
+            if reformatted_source[0]:
+                with open(filename, 'wb') as f:
+                    f.write(reformatted_source[0].encode('utf-8'))
+        elif print_diff:
+            # Print the diff
+            diff = yapf_api.GetFormattedDiff(
+                original_source,
+                filename=filename,
+                style_config=file_style_config,
+                lines=lines)
+            if diff:
+                sys.stdout.write(diff)
+        else:
+            # Print the reformatted source to stdout
+            if reformatted_source[0]:
+                sys.stdout.write(reformatted_source[0])
 
 
 def _GetLines(line_strings):
