@@ -49,7 +49,7 @@ def main(argv):
       in argv[0]).
 
   Returns:
-    0 if there were no errors, non-zero otherwise.
+    0 if there were no changes, non-zero otherwise.
 
   Raises:
     YapfError: if none of the supplied files were Python files.
