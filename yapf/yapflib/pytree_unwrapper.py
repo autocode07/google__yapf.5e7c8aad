@@ -153,8 +153,8 @@ class PyTreeUnwrapper(pytree_visitor.PyTreeVisitor):
         self._StartNewLine()
       self.Visit(child)
 
-  def Visit_if_stmt(self, node):  # pylint: disable=invalid-name
-    self._VisitCompoundStatement(node, {'if', 'else', 'elif'})
+def Visit_if_stmt(self, node):  # pylint: disable=invalid-name
+  self._VisitCompoundStatement(node, {'if', 'elif', 'else'})
 
   def Visit_while_stmt(self, node):  # pylint: disable=invalid-name
     self._VisitCompoundStatement(node, {'while', 'else'})
