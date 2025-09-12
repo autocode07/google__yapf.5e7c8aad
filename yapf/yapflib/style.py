@@ -18,10 +18,13 @@ import re
 import textwrap
 
 from yapf.yapflib import py3compat
-from yapf.yapflib import errors
 
 
-class StyleConfigError(errors.YapfError):
+class Error(Exception):
+  pass
+
+
+class StyleConfigError(Error):
   """Raised when there's a problem reading the style configuration."""
   pass
 
