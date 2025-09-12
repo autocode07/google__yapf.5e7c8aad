@@ -49,7 +49,7 @@ _ARGLIST_TOKEN_TO_SUBTYPE = {
 }
 
 
-class _SubtypeAssigner(pytree_visitor.PyTreeVisitor):
+class _SubtypeAssigner():
   """_SubtypeAssigner - see file-level docstring for detailed description.
 
   The subtype is added as an annotation to the pytree token.
@@ -133,20 +133,6 @@ class _SubtypeAssigner(pytree_visitor.PyTreeVisitor):
       if isinstance(child, pytree.Leaf) and child.value == '^':
         self._SetTokenSubtype(child, format_token.Subtype.BINARY_OPERATOR)
 
-  def Visit_and_expr(self, node):  # pylint: disable=invalid-name
-    # and_expr ::= shift_expr ('&' shift_expr)*
-    for child in node.children:
-      self.Visit(child)
-      if isinstance(child, pytree.Leaf) and child.value == '&':
-        self._SetTokenSubtype(child, format_token.Subtype.BINARY_OPERATOR)
-
-  def Visit_shift_expr(self, node):  # pylint: disable=invalid-name
-    # shift_expr ::= arith_expr (('<<'|'>>') arith_expr)*
-    for child in node.children:
-      self.Visit(child)
-      if isinstance(child, pytree.Leaf) and child.value in {'<<', '>>'}:
-        self._SetTokenSubtype(child, format_token.Subtype.BINARY_OPERATOR)
-
   def Visit_arith_expr(self, node):  # pylint: disable=invalid-name
     # arith_expr ::= term (('+'|'-') term)*
     for child in node.children:
@@ -202,14 +188,6 @@ class _SubtypeAssigner(pytree_visitor.PyTreeVisitor):
     #                     | '**' test)
     self._ProcessArgLists(node)
 
-  def Visit_typedargslist(self, node):  # pylint: disable=invalid-name
-    # typedargslist ::=
-    #     ((tfpdef ['=' test] ',')*
-    #          ('*' [tname] (',' tname ['=' test])* [',' '**' tname]
-    #           | '**' tname)
-    #     | tfpdef ['=' test] (',' tfpdef ['=' test])* [','])
-    self._ProcessArgLists(node)
-
   def Visit_varargslist(self, node):  # pylint: disable=invalid-name
     # varargslist ::=
     #     ((vfpdef ['=' test] ',')*
@@ -221,11 +199,6 @@ class _SubtypeAssigner(pytree_visitor.PyTreeVisitor):
   def Visit_comp_for(self, node):  # pylint: disable=invalid-name
     # comp_for ::= 'for' exprlist 'in' testlist_safe [comp_iter]
     self._SetFirstLeafTokenSubtype(node, format_token.Subtype.COMP_FOR)
-    self.DefaultNodeVisit(node)
-
-  def Visit_comp_if(self, node):  # pylint: disable=invalid-name
-    # comp_if ::= 'if' old_test [comp_iter]
-    self._SetFirstLeafTokenSubtype(node, format_token.Subtype.COMP_IF)
     self.DefaultNodeVisit(node)
 
   def _ProcessArgLists(self, node):
