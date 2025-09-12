@@ -13,73 +13,22 @@
 # limitations under the License.
 """Utilities for Python2 / Python3 compatibility."""
 
+import codecs
 import io
 import sys
 
-PY3 = sys.version_info[0] == 3
+PY38 = sys.version_info[0] >= 3 and sys.version_info[1] >= 8
 
 
-if PY3:
-  StringIO = io.StringIO
-  BytesIO = io.BytesIO
-
-  import codecs
-  open_with_encoding = codecs.open
-
-  range = range
-  ifilter = filter
-  raw_input = input
-
-  import configparser
-
-  # Mappings from strings to booleans (such as '1' to True, 'false' to False,
-  # etc.)
-  CONFIGPARSER_BOOLEAN_STATES = configparser.ConfigParser.BOOLEAN_STATES
-else:
-  import __builtin__
-  import cStringIO
-  StringIO = BytesIO = cStringIO.StringIO
-
-  open_with_encoding = io.open
-
-  range = xrange
-
-  from itertools import ifilter
-  raw_input = raw_input
-
-  import ConfigParser as configparser
-  CONFIGPARSER_BOOLEAN_STATES = configparser.ConfigParser._boolean_states  # pylint: disable=protected-access
+def raw_input():
+  wrapper = io.TextIOWrapper(sys.stdin.buffer, encoding='utf-8')
+  return wrapper.buffer.raw.readall().decode('utf-8')
 
 
-def EncodeAndWriteToStdout(s, encoding):
-  """Encode the given string and emit to stdout.
-
-  The string may contain non-ascii characters. This is a problem when stdout is
-  redirected, because then Python doesn't know the encoding and we may get a
-  UnicodeEncodeError.
-
-  Arguments:
-    s: (string) The string to encode.
-    encoding: (string) The encoding of the string.
-  """
-  if PY3:
-    sys.stdout.buffer.write(codecs.encode(s, encoding))
-  else:
-    sys.stdout.write(s.encode(encoding))
-
-
-def unicode(s):
-  """Force conversion of s to unicode."""
-  if PY3:
-    return s
-  else:
-    return __builtin__.unicode(s, 'utf-8')
-
-
-# In Python 3.2+, readfp is deprecated in favor of read_file, which doesn't
-# exist in Python 2 yet. To avoid deprecation warnings, subclass ConfigParser to
-# fix this - now read_file works across all Python versions we care about.
-class ConfigParser(configparser.ConfigParser):
-  if not PY3:
-    def read_file(self, fp, source=None):
-      self.readfp(fp, filename=source)
+def removeBOM(source):
+  """Remove any Byte-order-Mark bytes from the beginning of a file."""
+  bom = codecs.BOM_UTF8
+  bom = bom.decode('utf-8')
+  if source.startswith(bom):
+    return source[len(bom):]
+  return source
