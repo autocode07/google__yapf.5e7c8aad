@@ -112,12 +112,12 @@ class _SubtypeAssigner(pytree_visitor.PyTreeVisitor):
       }):
         self._SetTokenSubtype(child, format_token.Subtype.BINARY_OPERATOR)
 
-  def Visit_star_expr(self, node):  # pylint: disable=invalid-name
-    # star_expr ::= '*' expr
-    for child in node.children:
-      self.Visit(child)
-      if isinstance(child, pytree.Leaf) and child.value == '*':
-        self._SetTokenSubtype(child, format_token.Subtype.UNARY_OPERATOR)
+def Visit_star_expr(self, node):  # pylint: disable=invalid-name
+  # star_expr ::= '*' expr
+  for child in node.children:
+    self.Visit(child)
+    if isinstance(child, pytree.Leaf) and child.value == '*':
+      self._SetTokenSubtype(child, format_token.Subtype.UNARY_OPERATOR)
 
   def Visit_expr(self, node):  # pylint: disable=invalid-name
     # expr ::= xor_expr ('|' xor_expr)*
