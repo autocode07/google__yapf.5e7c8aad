@@ -84,7 +84,8 @@ def Reformat(uwlines, verify=True):
         else:
           newline = next_token_lineno != prev_token_lineno
         state.AddTokenToState(newline=newline, dry_run=False)
-    elif _CanPlaceOnSingleLine(uwline):
+    elif (_CanPlaceOnSingleLine(uwline) and
+          not any(tok.must_split for tok in uwline.tokens)):
       # The unwrapped line fits on one line.
       while state.next_token:
         state.AddTokenToState(newline=False, dry_run=False)
