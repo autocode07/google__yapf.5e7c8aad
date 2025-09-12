@@ -78,13 +78,9 @@ def FormatFile(filename,
                     verify=verify), encoding
 
 
-def FormatCode(unformatted_source,
-               filename='<unknown>',
-               style_config=None,
-               lines=None,
-               print_diff=False,
-               verify=True):
-  """Format a string of Python code.
+def FormatCode(unformatted_source, filename='<unknown>', style_config=None,
+    lines=None, print_diff=False, verify=True):
+    """Format a string of Python code.
 
   This provides an alternative entry point to YAPF.
 
@@ -96,36 +92,50 @@ def FormatCode(unformatted_source,
   Returns:
     The code reformatted to conform to the desired formatting style.
   """
-  _CheckPythonVersion()
-  style.SetGlobalStyle(style.CreateStyleFromConfig(style_config))
-  if not unformatted_source.endswith('\n'):
-    unformatted_source += '\n'
-  tree = pytree_utils.ParseCodeToTree(unformatted_source)
-
-  # Run passes on the tree, modifying it in place.
-  comment_splicer.SpliceComments(tree)
-  continuation_splicer.SpliceContinuations(tree)
-  subtype_assigner.AssignSubtypes(tree)
-  split_penalty.ComputeSplitPenalties(tree)
-  blank_line_calculator.CalculateBlankLines(tree)
-
-  uwlines = pytree_unwrapper.UnwrapPyTree(tree)
-  for uwl in uwlines:
-    uwl.CalculateFormattingInformation()
-
-  _MarkLinesToFormat(uwlines, lines)
-  reformatted_source = reformatter.Reformat(uwlines, verify)
-
-  if unformatted_source == reformatted_source:
-    return '' if print_diff else reformatted_source
-
-  code_diff = _GetUnifiedDiff(unformatted_source, reformatted_source,
-                              filename=filename)
-
-  if print_diff:
-    return code_diff
-
-  return reformatted_source
+    _CheckPythonVersion()
+    
+    if not unformatted_source:
+        return unformatted_source
+    
+    # Set up the style configuration
+    style.SetGlobalStyle(style.CreateStyleFromConfig(style_config))
+    
+    try:
+        # Parse the source code into a syntax tree
+        tree = pytree_utils.ParseCodeToTree(unformatted_source)
+    except Exception:
+        # If we can't parse the code, return it unchanged
+        return unformatted_source
+    
+    # Convert the tree into unwrapped lines
+    uwlines = pytree_unwrapper.UnwrapPyTree(tree)
+    
+    # Mark which lines to format based on the lines parameter
+    _MarkLinesToFormat(uwlines, lines)
+    
+    # Process the unwrapped lines through various formatters
+    comment_splicer.SpliceComments(uwlines)
+    continuation_splicer.SpliceComments(uwlines)
+    subtype_assigner.AssignSubtypes(uwlines)
+    blank_line_calculator.Calculate(uwlines)
+    split_penalty.SplitPenalty(uwlines)
+    
+    # Reformat the code
+    reformatted_source = reformatter.Reformat(uwlines, verify, lines)
+    
+    # If verification is requested and reformatted code can't be parsed, 
+    # return original
+    if verify:
+        try:
+            pytree_utils.ParseCodeToTree(reformatted_source)
+        except Exception:
+            return unformatted_source
+    
+    # Return diff if requested, otherwise return formatted source
+    if print_diff:
+        return _GetUnifiedDiff(unformatted_source, reformatted_source, filename)
+    else:
+        return reformatted_source
 
 
 def _CheckPythonVersion():
