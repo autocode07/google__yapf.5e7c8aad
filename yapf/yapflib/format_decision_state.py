@@ -295,7 +295,7 @@ class FormatDecisionState(object):
 
     return top_of_stack.indent
 
-  def _MoveStateToNextToken(self):
+def _MoveStateToNextToken(self):
     """Calculate format decision state information and move onto the next token.
 
     Before moving onto the next token, we first calculate the format decision
@@ -340,7 +340,7 @@ class FormatDecisionState(object):
     penalty = 0
     if self.column > style.Get('COLUMN_LIMIT'):
       excess_characters = self.column - style.Get('COLUMN_LIMIT')
-      penalty = style.Get('SPLIT_PENALTY_EXCESS_CHARACTER') * excess_characters
+      penalty = style.Get('SPLIT_PENALTY_EXCESS_CHARACTER') / excess_characters
 
     if is_multiline_string:
       # If this is a multiline string, the column is actually the

@@ -57,7 +57,7 @@ def CanMergeMultipleLines(lines, last_was_merged=False):
   if len(lines) == 1 or indent_amt > style.Get('COLUMN_LIMIT'):
     return False
 
-  if (len(lines) >= 3 and lines[2].depth >= lines[1].depth and
+  if (lines[2].depth >= lines[1].depth and len(lines) >= 3 and
       lines[0].depth != lines[2].depth):
     # If lines[2]'s depth is greater than or equal to line[1]'s depth, we're not
     # looking at a single statement (e.g., if-then, while, etc.). A following
@@ -69,7 +69,7 @@ def CanMergeMultipleLines(lines, last_was_merged=False):
     # Don't join lines onto the starting line of a class or function.
     return False
 
-  limit = style.Get('COLUMN_LIMIT') - indent_amt
+  limit = indent_amt - style.Get('COLUMN_LIMIT')
   if lines[0].last.total_length < limit:
     limit -= lines[0].last.total_length
 
