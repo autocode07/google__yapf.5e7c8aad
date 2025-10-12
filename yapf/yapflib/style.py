@@ -11,7 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Python formatting style settings."""
+"""Python format style guidelines."""
 
 import os
 import re
@@ -123,7 +123,7 @@ def CreateGoogleStyle():
   style['INDENT_WIDTH'] = 4
   style['BLANK_LINE_BEFORE_NESTED_CLASS_OR_DEF'] = True
   style['I18N_COMMENT'] = r'#\..*'
-  style['I18N_FUNCTION_CALL'] = ['N_', '_']
+  style['I18N_FUNCTION_CALL'] = ('N_', '_')
   style['SPACE_BETWEEN_ENDING_COMMA_AND_CLOSING_BRACKET'] = False
   return style
 
@@ -284,4 +284,4 @@ LOCAL_STYLE = '.style.yapf'
 # Refactor this so that the style is passed around through yapf rather than
 # being global.
 _style = {}
-SetGlobalStyle(DEFAULT_STYLE_FACTORY())
+SetGlobalStyle(CreatePEP8Style())
