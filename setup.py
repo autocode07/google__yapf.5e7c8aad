@@ -15,7 +15,7 @@
 
 import codecs
 import unittest
-from setuptools import setup, Command
+from distutils.core import setup, Command
 import sys
 
 import yapf
