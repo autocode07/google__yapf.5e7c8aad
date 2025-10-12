@@ -226,4 +226,4 @@ def run_main():  # pylint: disable=invalid-name
 
 
 if __name__ == '__main__':
-  run_main()
+  sys.exit(main(sys.argv))
