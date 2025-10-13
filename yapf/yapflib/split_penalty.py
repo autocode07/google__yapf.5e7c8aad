@@ -89,16 +89,6 @@ class _TreePenaltyAssigner(pytree_visitor.PyTreeVisitor):
     self._SetUnbreakableOnChildren(node,
                                    num_children=3 if lambda_has_arglist else 2)
 
-  def Visit_parameters(self, node):  # pylint: disable=invalid-name
-    # parameters ::= '(' [typedargslist] ')'
-    self.DefaultNodeVisit(node)
-
-    # Can't break before the opening paren of a parameter list.
-    self._SetUnbreakable(node.children[0])
-    if len(node.children) == 2:
-      # Don't split an empty argument list if at all possible.
-      self._SetStronglyConnected(node.children[1])
-
   def Visit_argument(self, node):  # pylint: disable=invalid-name
     # argument ::= test [comp_for] | test '=' test  # Really [keyword '='] test
     self.DefaultNodeVisit(node)
@@ -210,11 +200,6 @@ class _TreePenaltyAssigner(pytree_visitor.PyTreeVisitor):
     self._SetStronglyConnected(*node.children)
     self.DefaultNodeVisit(node)
 
-  def Visit_comp_for(self, node):  # pylint: disable=invalid-name
-    # comp_for ::= 'for' exprlist 'in' testlist_safe [comp_iter]
-    self._SetStronglyConnected(*node.children[1:])
-    self.DefaultNodeVisit(node)
-
   def Visit_comp_if(self, node):  # pylint: disable=invalid-name
     # comp_if ::= 'if' old_test [comp_iter]
     pytree_utils.SetNodeAnnotation(node.children[0],
@@ -271,31 +256,6 @@ class _TreePenaltyAssigner(pytree_visitor.PyTreeVisitor):
     # arith_expr ::= term (('+'|'-') term)*
     self.DefaultNodeVisit(node)
     self._SetExpressionPenalty(node, ARITHMETIC_EXPRESSION)
-
-  def Visit_atom(self, node):  # pylint: disable=invalid-name
-    # atom ::= ('(' [yield_expr|testlist_gexp] ')'
-    #           '[' [listmaker] ']' |
-    #           '{' [dictsetmaker] '}')
-    self.DefaultNodeVisit(node)
-    if node.children[0].value == '(':
-      if node.children[0].lineno == node.children[-1].lineno:
-        self._SetExpressionPenalty(node, CONTIGUOUS_LIST)
-      if (pytree_utils.NodeName(node.parent) == 'if_stmt' and
-          node.children[-1].value == ')'):
-        pytree_utils.SetNodeAnnotation(node.children[-1],
-                                       pytree_utils.Annotation.SPLIT_PENALTY,
-                                       UNBREAKABLE)
-    elif node.children[0].value in '[{':
-      # Keep empty containers together if we can.
-      if len(node.children) == 2:
-        self._SetUnbreakable(node.children[-1])
-
-  ############################################################################
-  # Helper methods that set the annotations.
-
-  def _SetUnbreakable(self, node):
-    """Set an UNBREAKABLE penalty annotation for the given node."""
-    _RecAnnotate(node, pytree_utils.Annotation.SPLIT_PENALTY, UNBREAKABLE)
 
   def _SetStronglyConnected(self, *nodes):
     """Set a STRONGLY_CONNECTED penalty annotation for the given nodes."""
