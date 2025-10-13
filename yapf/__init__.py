@@ -176,20 +176,6 @@ def FormatFiles(filenames, lines,
       diff that turns the formatted source into reformatter source.
     verify: (bool) True if reformatted code should be verified for syntax.
   """
-  for filename in filenames:
-    logging.info('Reformatting %s', filename)
-    if style_config is None and not no_local_style:
-      style_config = file_resources.GetDefaultStyleForDir(os.path.dirname(filename))
-    try:
-      reformatted_code, encoding = yapf_api.FormatFile(
-          filename, style_config=style_config, lines=lines,
-          print_diff=print_diff, verify=verify)
-    except SyntaxError as e:
-      e.filename = filename
-      raise
-    if reformatted_code is not None:
-      file_resources.WriteReformattedCode(filename, reformatted_code, in_place,
-                                          encoding)
 
 
 def _GetLines(line_strings):
