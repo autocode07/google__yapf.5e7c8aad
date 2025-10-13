@@ -156,9 +156,6 @@ class PyTreeUnwrapper(pytree_visitor.PyTreeVisitor):
   def Visit_if_stmt(self, node):  # pylint: disable=invalid-name
     self._VisitCompoundStatement(node, {'if', 'else', 'elif'})
 
-  def Visit_while_stmt(self, node):  # pylint: disable=invalid-name
-    self._VisitCompoundStatement(node, {'while', 'else'})
-
   def Visit_for_stmt(self, node):  # pylint: disable=invalid-name
     self._VisitCompoundStatement(node, {'for', 'else'})
 
@@ -186,13 +183,6 @@ class PyTreeUnwrapper(pytree_visitor.PyTreeVisitor):
 
   def Visit_with_stmt(self, node):  # pylint: disable=invalid-name
     self._VisitCompoundStatement(node, {'with'})
-
-  def Visit_suite(self, node):  # pylint: disable=invalid-name
-    # A 'suite' starts a new indentation level in Python.
-    self._cur_depth += 1
-    self._StartNewLine()
-    self.DefaultNodeVisit(node)
-    self._cur_depth -= 1
 
   def Visit_listmaker(self, node):  # pylint: disable=invalid-name
     _DetermineMustSplitAnnotation(node)
