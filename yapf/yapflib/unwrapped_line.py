@@ -385,59 +385,36 @@ _LIST_COMP_OPERATORS = frozenset({
 
 
 def _SplitPenalty(prev_token, cur_token):
-  """Return the penalty for breaking the line before the current token."""
-  if cur_token.node_split_penalty > 0:
-    return cur_token.node_split_penalty
-
-  if style.Get('SPLIT_BEFORE_LOGICAL_OPERATOR'):
-    # Prefer to split before 'and' and 'or'.
+    """Return the penalty for breaking the line before the current token."""
+    # No penalty for breaking after logical operators
     if prev_token.value in _LOGICAL_OPERATORS:
-      return style.Get('SPLIT_PENALTY_LOGICAL_OPERATOR')
-    if cur_token.value in _LOGICAL_OPERATORS:
-      return 0
-  else:
-    # Prefer to split after 'and' and 'or'.
-    if prev_token.value in _LOGICAL_OPERATORS:
-      return 0
-    if cur_token.value in _LOGICAL_OPERATORS:
-      return style.Get('SPLIT_PENALTY_LOGICAL_OPERATOR')
-
-  if cur_token.subtype in _LIST_COMP_OPERATORS:
-    # We don't mind breaking before the 'for' or 'if' of a list comprehension.
-    return 0
-  if prev_token.subtype is format_token.Subtype.UNARY_OPERATOR:
-    # Try not to break after a unary operator.
-    return style.Get('SPLIT_PENALTY_AFTER_UNARY_OPERATOR')
-  if prev_token.value == ',':
-    # Breaking after a comma is fine, if need be.
-    return 0
-  if prev_token.value == ':':
-    # We would rather not split after a colon.
-    return split_penalty.STRONGLY_CONNECTED
-  if prev_token.value == '==':
-    # We would rather not split after an equality operator.
-    return 20
-  if prev_token.subtype in {
-      format_token.Subtype.VARARGS_STAR, format_token.Subtype.KWARGS_STAR_STAR
-  }:
-    # Don't split after a varargs * or kwargs **.
-    return split_penalty.UNBREAKABLE
-  if prev_token.value in pytree_utils.OPENING_BRACKETS:
-    # Slightly prefer
-    return style.Get('SPLIT_PENALTY_AFTER_OPENING_BRACKET')
-  if cur_token.value == ':':
-    # Don't split before a colon.
-    return split_penalty.UNBREAKABLE
-  if cur_token.value == '=':
-    # Don't split before an assignment.
-    return split_penalty.UNBREAKABLE
-  if (prev_token.subtype == format_token.Subtype.DEFAULT_OR_NAMED_ASSIGN or
-      cur_token.subtype == format_token.Subtype.DEFAULT_OR_NAMED_ASSIGN):
-    # Don't break before or after an default or named assignment.
-    return split_penalty.UNBREAKABLE
-  if cur_token.value == '==':
-    # We would rather not split before an equality operator.
-    return split_penalty.STRONGLY_CONNECTED
-  if prev_token.value in _TERM_OPERATORS or cur_token.value in _TERM_OPERATORS:
-    return 50
-  return 0
+        return 0
+    
+    # Low penalty for breaking after commas
+    if prev_token.value == ',':
+        return split_penalty.VERY_STRONGLY_CONNECTED
+    
+    # Medium penalty for breaking around term operators
+    if (prev_token.value in _TERM_OPERATORS or 
+        cur_token.value in _TERM_OPERATORS):
+        return split_penalty.STRONGLY_CONNECTED
+    
+    # Higher penalty for breaking in list comprehensions
+    if (prev_token.subtype in _LIST_COMP_OPERATORS or
+        cur_token.subtype in _LIST_COMP_OPERATORS):
+        return split_penalty.CONNECTED
+    
+    # High penalty for breaking before closing brackets
+    if cur_token.value in pytree_utils.CLOSING_BRACKETS:
+        return split_penalty.VERY_STRONGLY_CONNECTED
+    
+    # High penalty for breaking after opening brackets  
+    if prev_token.value in pytree_utils.OPENING_BRACKETS:
+        return split_penalty.VERY_STRONGLY_CONNECTED
+    
+    # Medium penalty for breaking around binary operators
+    if _IsBinaryOperator(prev_token) or _IsBinaryOperator(cur_token):
+        return split_penalty.CONNECTED
+    
+    # Default penalty for other cases
+    return split_penalty.CONNECTED
